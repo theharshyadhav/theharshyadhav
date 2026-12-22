@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Harsh Yadav in 3D</title>
+<meta name="claude:search" content="An interactive 3D space journey through Harsh Yadav's projects. Visitors scroll to fly between worlds, drag to spin them, click to make things happen, and search for seven hidden letters. Dark, cinematic, planetary look; a personal portfolio that plays like a small game.">
+<meta name="description" content="Fly through the projects of Harsh Yadav, data science student at IIT Madras, in interactive 3D.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='9' fill='%23e8743b'/%3E%3Cellipse cx='16' cy='16' rx='15' ry='4' fill='none' stroke='%23ffd27a' stroke-width='2' transform='rotate(-18 16 16)'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:dark;--ink:#fff;--dim:#d3d3ea;--gold:#ffd27a;--deep:#070818}
+*{box-sizing:border-box;min-width:0}html{background:var(--deep)}
+body{margin:0;color:var(--ink);font:17px/1.55 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y}
+canvas.grab{cursor:grabbing}canvas.hot{cursor:pointer}
+main{position:relative;pointer-events:none}
+section{height:190vh;height:190svh}section:last-child{height:100vh;height:100svh}
+.in{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:88px 6vw 72px;max-width:min(600px,48vw)}
+.in>*{margin:0 0 18px}.in :is(a,button){pointer-events:auto}
+h1,h2{font-weight:850;font-stretch:120%;line-height:1.02;letter-spacing:-.01em;text-wrap:balance}h2{font-size:clamp(34px,4.6vw,68px)}
+p{color:var(--dim);text-shadow:0 1px 12px #070818}p.try{color:var(--gold);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.b{font:600 16px/1 Archivo,Arial,sans-serif;display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:8px;border:1.5px solid #ffffff70;background:#0b0a2499;color:#fff;text-decoration:none;cursor:pointer}
+.b.a{background:var(--gold);border-color:var(--gold);color:#1a0f2a}.b:hover{border-color:#fff}.b.a:hover{background:#ffe3a8}
+:focus-visible{outline:3px solid #9fd8ff;outline-offset:3px}
+#home .in{max-width:none;align-items:center;text-align:center;justify-content:flex-end;padding-bottom:5vh}
+#home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#home p{max-width:640px;margin-bottom:16px;color:#fff}
+ul{list-style:none;padding:0;color:var(--dim)}li{padding:9px 0;border-bottom:1px solid #ffffff2e;display:flex;justify-content:space-between;gap:20px}li b{color:#fff;font-weight:650}#wins ul,#contact .tools{width:100%}
+header{position:fixed;z-index:3;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:18px 6vw;pointer-events:none}
+#slots{display:flex;gap:6px;align-items:center;pointer-events:auto;background:none;border:0;padding:6px 0;color:#fff;font:850 18px/1 Archivo,Arial;font-stretch:120%;cursor:pointer}
+#slots i{width:27px;height:32px;border-radius:5px;border:1.5px solid #ffffff66;display:grid;place-items:center;font-style:normal;color:#1a0f2a;background:#0b0a2466}#slots i.on{background:var(--gold);border-color:var(--gold)}
+nav{position:fixed;z-index:3;right:14px;top:50%;transform:translateY(-50%);display:grid}
+nav a{display:flex;justify-content:flex-end;align-items:center;gap:10px;height:34px;min-width:34px;color:#fff;text-decoration:none;font-size:14px;font-weight:600}
+nav span{opacity:0;transition:opacity .15s;text-shadow:0 0 8px #000}nav:hover span,nav a:focus-visible span{opacity:1}
+nav a::after{content:"";width:9px;height:9px;border-radius:9px;border:1.5px solid #fff;margin-right:8px;transition:height .25s}nav a.on::after{height:26px;background:#fff}
+#msg{position:fixed;z-index:4;left:50%;top:70px;transform:translate(-50%,-20px);width:max-content;max-width:min(560px,90vw);background:#fff;color:#170b28;font-weight:600;padding:13px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:.3s}#msg.on{opacity:1;transform:translate(-50%,0)}
+#load{position:fixed;z-index:5;left:0;right:0;bottom:0;height:4px}#load i{display:block;height:100%;width:0;background:var(--gold);transition:width .2s}
+.shade{position:fixed;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,#070818d9,#07081800 58%)}
+@media(max-width:820px){.in{max-width:none;width:100%;justify-content:flex-end;padding:0 20px 40px}.in>*{margin-bottom:12px}body{font-size:16px;line-height:1.45}section{height:170svh}
+.shade{background:linear-gradient(0deg,#070818f2 22%,#07081800 62%)}nav{display:none}header{padding:14px 20px}li{padding:5px 0;font-size:15px}#slots i{width:24px;height:29px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.min.js","three/addons/":"./vendor/three/addons/"}}</script>
+</head><body>
+<div class="shade" id="shade"></div>
+<header><button id="slots" aria-label="Hidden letters found: 0 of 7"></button></header>
+<nav id="nav" aria-label="Worlds"></nav>
+<main>
+<section id="home"><div class="in"><h1>Harsh Yadav</h1><p>I build AI agents and interactive 3D experiences, and study data science at IIT Madras. Scroll to fly.</p><div class="row"><a class="b a" href="#scrodex">Start the journey</a><button class="b" id="hear">Hear me say it</button></div></div></section>
+<section id="scrodex"><div class="in"><h2>ScrodeX</h2><p>AI coding agents work better with real code to learn from. ScrodeX finds the right existing code and hands it to them as reference. It has a marketplace too, where repo owners get paid when their code is used.</p><p class="try">Click the globe to send a search through it.</p><div class="row"><a class="b a" href="https://scrodex.com/">Open ScrodeX</a></div></div></section>
+<section id="hollowhavana"><div class="in"><h2>Hollow Havana</h2><p>A haunted 3D game you play with your body. Your webcam reads your head and hands: clench a fist to throw smoke magic, open your palms for a shield. Built for Kiroween 2026.</p><p class="try">Click a ghost to scare it. Click the pumpkin at your own risk.</p><div class="row"><a class="b a" href="https://hollowhavana.vercel.app/">Play the game</a><a class="b" href="https://github.com/theharshyadhav/HollowHavana">See the code</a></div></div></section>
+<section id="graditor"><div class="in"><h2>Graditor</h2><p>Companies run by AI agents. Each agent has its own role, they do the work together, and one human gives the direction. Presented at Build2036.</p><p class="try">Click the office. Everyone deserves a break.</p></div></section>
+<section id="braillevision"><div class="in"><h2>BrailleVision</h2><p>Point a camera at braille and hear it read aloud. It finds the raised dots, fixes the text with an LLM, then speaks or translates it.</p><p class="try">Move your light over the dots. They are real braille, and they say something.</p><div class="row"><a class="b a" href="https://github.com/theharshyadhav/braillevision-ai">See the code</a></div></div></section>
+<section id="executiveos"><div class="in"><h2>ExecutiveOS</h2><p>A full executive board of eight AI agents. Give them a goal and they work on it together. The CTO agent can even open repos and issues in GitLab.</p><p class="try">Click any moon to call a board meeting.</p><div class="row"><a class="b a" href="https://github.com/theharshyadhav/executiveos-ai">See the code</a></div></div></section>
+<section id="apexops"><div class="in"><h2>ApexOps</h2><p>An AI operations team that spots an incident, works out the cause and proposes the fix, on real Splunk data. A human approves before anything changes.</p><p class="try">Click the planet to cause an incident. The satellite will handle it.</p><div class="row"><a class="b a" href="https://github.com/theharshyadhav/ApexOps-AI">See the code</a></div></div></section>
+<section id="janmitra"><div class="in"><h2>JanMitra</h2><p>A citizen reports a problem by voice, photo or text. AI judges how urgent it is and routes it to one of fifteen government departments, then tracks it until it's solved.</p><p class="try">Click the globe to send fifteen reports at once.</p><div class="row"><a class="b a" href="https://github.com/theharshyadhav/JanMitra">See the code</a></div></div></section>
+<section id="wins"><div class="in"><h2>Heavy lifting</h2><ul><li><b>Powerlifting</b>Gold medallist</li><li><b>Hack4Nature, IIT Madras</b>Winner</li><li><b>HawkHacks, AITD Kanpur</b>Second</li><li><b>Ready-Steady-Reboot, IIM Lucknow</b>Runner-up</li><li><b>Hack 2025</b>Runner-up</li></ul><p class="try">Click the bar to lift it. Keep clicking to keep it up.</p></div></section>
+<section id="contact"><div class="in"><h2>Let's make something real</h2><p class="tools">I work with Python, JavaScript, React, Next.js, FastAPI, MCP, LLMs and blockchain.</p><div class="row"><a class="b a" href="https://harshyadhav-portfolio.netlify.app/">Full portfolio</a><a class="b" href="https://github.com/theharshyadhav">GitHub</a><a class="b" href="#home">Fly back</a></div></div></section>
+</main>
+<div id="msg" role="status"></div><div id="load"><i></i></div>
+<script type="module" src="js/main.js"></script>
+</body></html>
