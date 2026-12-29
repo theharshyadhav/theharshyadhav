@@ -7,7 +7,16 @@ const { sin, cos, PI, random, max, min, abs, exp } = Math, V3 = THREE.Vector3;
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: .5, metalness: .1, ...o });
 const fit = (o, s) => { const b = new THREE.Box3().setFromObject(o), z = b.getSize(new V3()), c = b.getCenter(new V3()), g = new THREE.Group(), k = s / max(z.x, z.y, z.z); o.position.sub(c); g.add(o); g.scale.setScalar(k); const w = new THREE.Group(); w.add(g); return w; };
 
-export function scrodex() {   // a globe of code tiles
+function parts() {   // 3D-designed products that orbit the ScrodeX globe
+  const ex = (pts, depth, hole) => { const s = new THREE.Shape(pts.map(p => new THREE.Vector2(...p))); if (hole) s.holes.push(hole); const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 2, curveSegments: 28 }); g.center(); return g; };
+  const ink = new THREE.LineBasicMaterial({ color: '#fff4d8', transparent: true, opacity: .75 }), make = (color, geos) => { const g = new THREE.Group(), m = std(color, { roughness: .38, metalness: .25 }); for (const [geo, x = 0, y = 0, z = 0, ry = 0] of geos) { const h = new THREE.Group(); h.position.set(x, y, z); h.rotation.y = ry; h.add(new THREE.Mesh(geo, m), new THREE.LineSegments(new THREE.EdgesGeometry(geo, 32), ink)); g.add(h); } return g; };
+  const side = [[-.5, -.4], [.5, -.4], [.5, -.18], [.41, -.18], [.41, -.3], [.2, -.3], [-.12, .5], [-.23, .46], [.06, -.3], [-.5, -.3]], stand = make('#ffc24a', [[ex(side, .3), 0, 0, -.23, 0], [ex(side, .3), 0, 0, .23, 0]]);   // the gap is the cable slot
+  const bore = new THREE.Path(); bore.absarc(0, 0, .17, 0, 2 * PI, true); const teeth = []; for (let i = 0; i < 12; i++) for (const [a, r] of [[-.13, .4], [-.08, .54], [.08, .54], [.13, .4]]) { const t = i / 12 * 2 * PI + a; teeth.push([cos(t) * r, sin(t) * r]); } const gear = make('#8fd0ff', [[ex(teeth, .2, bore)]]);
+  const box = make('#ff8a6a', [[new THREE.BoxGeometry(1, .08, .7), 0, -.22], [new THREE.BoxGeometry(1, .4, .06), 0, 0, -.32], [new THREE.BoxGeometry(1, .4, .06), 0, 0, .32], [new THREE.BoxGeometry(.06, .4, .58), -.47], [new THREE.BoxGeometry(.06, .4, .58), .47], [new THREE.CylinderGeometry(.06, .06, .3, 20), -.36, -.06, -.2], [new THREE.CylinderGeometry(.06, .06, .3, 20), .36, -.06, -.2], [new THREE.CylinderGeometry(.06, .06, .3, 20), -.36, -.06, .2], [new THREE.CylinderGeometry(.06, .06, .3, 20), .36, -.06, .2]]);
+  return [stand, gear, box].map((o, i) => { const g = new THREE.Group(); g.add(o); const pad = new THREE.Mesh(new THREE.SphereGeometry(.62), new THREE.MeshBasicMaterial({ visible: false })); g.add(pad); g.o = o; g.a = i / 3 * 2 * PI; g.k = 0; return g; });
+}
+
+export function scrodex() {   // a globe of code tiles, with real products around it
   const spin = new THREE.Group(), N = 330, R = 2.3, cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; const x = cv.getContext('2d');
   x.fillStyle = '#241238'; x.fillRect(0, 0, 256, 160); const pal = ['#ffd27a', '#ff9a5a', '#9fd8ff', '#ffffff', '#c9a4ff'];
   for (let r = 0; r < 7; r++) { let px = 18 + [0, 18, 36, 36, 18, 36, 0][r]; for (let i = 0; i < 3 && px < 210; i++) { const w = 22 + (r * 37 + i * 53) % 62; x.fillStyle = pal[(r * 2 + i) % 5]; x.beginPath(); x.roundRect(px, 16 + r * 19, min(w, 236 - px), 9, 4); x.fill(); px += w + 9; } }
@@ -19,14 +28,16 @@ export function scrodex() {   // a globe of code tiles
   spin.add(core, glowSprite('#ff8a3d', 6, .75));
   const M = 260, pg = new THREE.BufferGeometry(), pp = new Float32Array(M * 3), pd = Array.from({ length: M }, () => [new V3().randomDirection(), random()]); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
   spin.add(new THREE.Points(pg, new THREE.PointsMaterial({ color: '#ffe0a8', size: .045, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+  const prods = parts(), belt = new THREE.Group(); belt.rotation.set(.3, 0, -.2); belt.add(...prods); spin.add(belt); const ringLine = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({ length: 140 }, (_, i) => new V3(cos(i / 70 * PI) * 3.15, 0, sin(i / 70 * PI) * 3.15))), new THREE.LineBasicMaterial({ color: '#ffd27a', transparent: true, opacity: .35 })); belt.add(ringLine);
   let waves = [], next = 2; const wave = d => waves.push({ d, t: 0 });
-  return { spin, targets: [im], update(t, dt) {
+  return { spin, targets: [im, ...prods], update(t, dt) {
+    for (const [i, g] of prods.entries()) { g.a += dt * .22; g.k *= exp(-dt * .55); const e = min(1, g.k * 1.6), r = 3.15 + e * .55; g.position.set(cos(g.a) * r, sin(t + i * 2) * .07, sin(g.a) * r); g.scale.setScalar(.82 + e * .75); g.o.rotation.set(.35 + sin(t * .5 + i) * .2, g.o.rotation.y + dt * (.5 + e * 3), i == 1 ? .3 : 0); }
     if (t > next) { wave(dirs[(random() * N) | 0]); next = t + 4.5; }
     waves = waves.filter(w => (w.t += dt) < 3.4);
     for (let i = 0; i < N; i++) { let q = 0; for (const w of waves) { const a = Math.acos(max(-1, min(1, dirs[i].dot(w.d)))), z = a - w.t * 1.25; q += exp(-z * z * 22) * exp(-w.t * .5) * .95; } push[i] = q; o.position.copy(dirs[i]).multiplyScalar(R + q); o.lookAt(o.position.x * 2, o.position.y * 2, o.position.z * 2); o.scale.setScalar(1 + q * .5); o.updateMatrix(); im.setMatrixAt(i, o.matrix); }
     im.instanceMatrix.needsUpdate = true; im.boundingSphere = new THREE.Sphere(new V3(), 3.4);
     for (let i = 0; i < M; i++) { const k = (pd[i][1] + t * .09) % 1, r = 5.4 * (1 - k * k) + .8; pd[i][0].toArray(pp, i * 3); pp[i * 3] *= r; pp[i * 3 + 1] *= r; pp[i * 3 + 2] *= r; } pg.attributes.position.needsUpdate = true;
-  }, hit(h) { wave(h.instanceId != null ? dirs[h.instanceId] : dirs[0]); }, back: 3 };
+  }, hit(h) { let g = h.object; while (g && !prods.includes(g)) g = g.parent; if (g) { g.k = 1; wave(g.position.clone().applyEuler(belt.rotation).normalize()); } else wave(h.instanceId != null ? dirs[h.instanceId] : dirs[0]); }, back: 3 };
 }
 
 export function havana() {
