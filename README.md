@@ -17,6 +17,12 @@ Everything here moves because it's real 3D. **Click any world to fly there**, th
 <a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#wins"><img src="github-profile-3d/readme/wins.webp" width="49%" alt="Heavy lifting: a barbell with planets for plates"></a>
 </p>
 
+## What I'm building now
+
+**[ScrodeX](https://scrodex.com/)** gives AI agents a head start. It finds what's already been built, checks the licence, and hands over solid references so the agent can build something original.
+
+New in December 2026: it helps with physical products too, from the plan and the numbers to 3D parts. There's also a marketplace for plans, 3D designs and software. Use it in your browser, or [connect it to your own AI agent](https://scrodex.com/docs/mcp).
+
 ## Lift it yourself
 
 Powerlifting gold medallist, so here is a barbell. This one runs right inside GitHub: drag to turn it, scroll to zoom.
