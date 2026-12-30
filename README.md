@@ -9,7 +9,7 @@ Everything here moves because it's real 3D. **Click any world to fly there**, th
 <p align="center">
 <a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#scrodex"><img src="github-profile-3d/readme/scrodex.webp" width="49%" alt="ScrodeX: a globe of code tiles around a glowing core"></a>
 <a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#hollowhavana"><img src="github-profile-3d/readme/hollowhavana.webp" width="49%" alt="Hollow Havana: a laughing pumpkin with ghosts around it"></a>
-<a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#graditor"><img src="github-profile-3d/readme/graditor.webp" width="49%" alt="Graditor: robots working in a floating office"></a>
+<a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#grdictor"><img src="github-profile-3d/readme/graditor.webp" width="49%" alt="Grdictor: robots working in a floating office"></a>
 <a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#braillevision"><img src="github-profile-3d/readme/braillevision.webp" width="49%" alt="BrailleVision: a blue planet covered in braille"></a>
 <a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#executiveos"><img src="github-profile-3d/readme/executiveos.webp" width="49%" alt="ExecutiveOS: a planet with eight executive moons"></a>
 <a href="https://theharshyadhav.github.io/theharshyadhav/github-profile-3d/#apexops"><img src="github-profile-3d/readme/apexops.webp" width="49%" alt="ApexOps: a satellite fixing alerts on a planet"></a>
