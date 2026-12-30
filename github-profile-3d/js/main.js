@@ -97,6 +97,10 @@ function act() { const s = S[cur]; if (!s) return; if (s.l?.visible) { const a =
 function take(i) { found = [...new Set([...found, i])]; S[i].l.taken = 1; try { localStorage.setItem('letters', JSON.stringify(found)); } catch {} drawSlots(); if (found.length < 7) say(`You found a letter. ${7 - found.length} to go.`); else { say('You spelled GRAVITY, so I switched it off.'); setTimeout(() => { setZero(true); go(0); }, 1600); } }
 slots.onclick = () => found.length == 7 ? (setZero(!zero), say(zero ? 'Gravity is off.' : 'Gravity is back on.')) : say('Seven gold letters are hidden behind the worlds. Drag a world around to find one, then click it.');
 
+/* the real game, embedded */
+let playing = false; const box = $('#game'); $('#play').onclick = () => { const f = document.createElement('iframe'); f.title = 'Hollow Havana game'; f.allow = 'camera; autoplay; fullscreen; gamepad'; f.src = 'https://hollowhavana.vercel.app/'; f.onload = () => f.focus(); box.append(f); box.hidden = false; playing = true; document.documentElement.style.overflow = 'hidden'; $('#quit').focus(); };
+$('#quit').onclick = () => { box.querySelector('iframe')?.remove(); box.hidden = true; playing = false; document.documentElement.style.overflow = ''; $('#play').focus(); };
+
 /* voice */
 const voice = new Audio(); voice.preload = 'none'; voice.src = 'media/voice.mp3'; const hear = $('#hear'); hear.onclick = () => { vid.currentTime = 6; vid.play().catch(() => {}); voice.currentTime = 0; voice.play().catch(() => {}); };
 const play = () => { if (!CAP && cur == 0 && !document.hidden) vid.play().catch(() => {}); }; addEventListener('pointerdown', play, { passive: true }); document.addEventListener('visibilitychange', play);
@@ -106,7 +110,7 @@ R.compile(scene, cam);
 const ease = u => { u = max(0, min(1, (u - .3) / .55)); return u * u * u * (u * (u * 6 - 15) + 10); }, a = new V3(), b = new V3(), pos = new V3(), look = new V3(), tmp = new V3(), local = new V3(), eu = new THREE.Euler(); let t = 0, ho = 0, lastF = f;
 const camAt = (i, o) => o.copy(S[i].g.position).add(tmp.set(0, i == 0 ? 1.95 : i == 9 ? .1 : i == 8 ? .9 : .25, camZ(i))), lookAt = (i, o) => o.copy(S[i].g.position).add(tmp.set(0, i == 0 ? (tall ? 2 : 1.5) : 0, 0));
 function frame(dt) {
-  t += dt; time.value = t; const target = prog(); f += (target - f) * (calm ? 1 : 1 - exp(-dt * 7)); const i = min(8, Math.floor(f)), u = ease(f - i), n = min(9, max(0, Math.round(i + u)));
+  t += dt; time.value = t; const target = prog(); f = max(0, min(9, f + (target - f) * (calm ? 1 : 1 - exp(-dt * 7)))); const i = min(8, Math.floor(f)), u = ease(f - i), n = min(9, max(0, Math.round(i + u)));
   if (n != cur) { cur = n; nav.querySelectorAll('a').forEach((x, j) => x.classList.toggle('on', j == n)); if (!CAP) n == 0 ? play() : vid.pause(); if (n == 1 && !found.length && !hinted) { hinted = 1; say('Seven gold letters are hidden behind the worlds. Drag a world around to find one, then click it.'); } }
   camAt(i, a); camAt(i + 1, b); pos.lerpVectors(a, b, u); const arc = sin(u * PI); pos.x += arc * 30 * (i % 2 ? -1 : 1); pos.y += arc * 8; lookAt(i, a); lookAt(i + 1, b); look.lerpVectors(a, b, u * u * (3 - 2 * u));
   const sp = calm ? 0 : min(1, abs(f - lastF) / max(dt, .001) * .9) * arc; lastF = f;
@@ -129,5 +133,5 @@ function frame(dt) {
 }
 let hotT = 0, hotV = false; function s_hot() { if (t - hotT > .12) { hotT = t; const s = S[cur]; hotV = !!(s?.w && (cast(s.w.targets) || s.l?.visible && cast([s.lh]))); } return hotV; }
 if (CAP) { window.api = { cam, frame, go: i => { go(i, false); f = i; }, vid, S, setZero, ready: () => !$('#load') && vid.readyState > 1, act: (x, y) => { ptr.set(x, y); act(); }, set ho(v) { ho = v; } }; }
-else { let last = performance.now(), slow = 0, n0 = 0; R.setAnimationLoop(n => { const ms = n - last; last = n; frame(min(.05, ms / 1000));
+else { let last = performance.now(), slow = 0, n0 = 0; R.setAnimationLoop(n => { const ms = Math.max(0, n - last); last = n; if (playing) return; frame(min(.05, ms / 1000));
   if (++n0 > 40 && ms < 200) { slow += ((ms > 27) - slow) * .02; if (slow > .6 && R.getPixelRatio() > .75) { const d = max(.75, R.getPixelRatio() * .8); R.setPixelRatio(d); comp.setPixelRatio(d); starU.z.value = d * max(1, vh / 800); slow = 0; n0 = 0; } } }); }
