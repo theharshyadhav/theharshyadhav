@@ -25,7 +25,7 @@ New in December 2026: it helps with physical products too, from the plan and the
 
 ## Play my haunted game
 
-<a href="https://hollowhavana.vercel.app/"><img src="https://raw.githubusercontent.com/theharshyadhav/HollowHavana/HEAD/thumbnail.jpg" width="100%" alt="Hollow Havana gameplay: ghosts, spells and buildings bursting apart. Click to play."></a>
+<a href="https://hollowhavana.vercel.app/"><img src="github-profile-3d/readme/hollow-havana-play.webp" width="100%" alt="Hollow Havana gameplay: ghosts, spells and buildings bursting apart. Click to play."></a>
 
 **Fight ghosts with your bare hands.** Your webcam reads your head and hands, so a fist throws smoke magic and open palms raise a shield.
 
